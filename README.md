@@ -106,9 +106,31 @@ Role defaults live in [benchgate/agents/agents.toml](benchgate/agents/agents.tom
 
 ---
 
-## Quickstart & Global Install
 
-### 1. Install (Local + Global `benchgate` Binary)
+## Quickstart (Local or Global)
+
+### Option A — Local Only (`.venv`, nothing added to `PATH`)
+
+```bash
+git clone https://github.com/ThoughtStorm06/Benchgate.git
+cd Benchgate
+
+# With uv (fastest):
+uv venv && uv pip install -e .
+# Or standard Python venv:
+# python3 -m venv .venv && .venv/bin/pip install -e .
+```
+
+Run directly via `.venv/bin/benchgate` (or `source .venv/bin/activate` first):
+
+```bash
+.venv/bin/benchgate doctor
+.venv/bin/benchgate run --dry-run --auto --lang all --runs 20 --concurrency 2
+.venv/bin/benchgate run /path/to/any/repo-or-file.py
+.venv/bin/benchgate serve --port 8080
+```
+
+### Option B — Global CLI (call `benchgate` from any directory)
 
 ```bash
 git clone https://github.com/ThoughtStorm06/Benchgate.git
@@ -116,23 +138,29 @@ cd Benchgate
 ./scripts/install-global.sh
 ```
 
-`install-global.sh` creates `.venv` (via `uv` or `python3 -m venv`), installs BenchGate in editable mode, registers `~/.local/bin/benchgate`, adds `~/.local/bin` to your shell profile if needed, and runs `benchgate doctor`.
+`install-global.sh` creates `.venv`, installs BenchGate in editable mode, writes a thin wrapper at `~/.local/bin/benchgate` pointing to `.venv/bin/python` (nothing is installed into system Python), updates your shell `PATH` if needed, and runs `benchgate doctor`.
 
-Manual equivalent:
+*(Already have `.venv`? Run `.venv/bin/benchgate install-global`. Remove anytime with `benchgate uninstall-global`.)*
 
-```bash
-uv venv && uv pip install -e .
-.venv/bin/benchgate install-global
-```
-
-### 2. Configure Key & Verify
+### Configure Key & Run
 
 ```bash
-benchgate doctor
 benchgate config --set-key YOUR_GEMINI_API_KEY
+
+# Offline deterministic demo (no API key required)
+benchgate run --dry-run --auto --lang all --runs 20 --concurrency 2
+
+# Optimize any local repo or standalone file from anywhere
+benchgate run /path/to/repo
+benchgate run path/to/file.py
+
+# Launch the Web Workbench (http://localhost:8080)
+benchgate serve --port 8080
 ```
 
-### 3. Run From Any Directory
+Built-in demos (`shop_metrics_demo` and `cpp_orderbook_demo`) resolve by name from any working directory.
+
+###  Run From Any Directory
 
 ```bash
 # Offline deterministic demo (no API key required)
