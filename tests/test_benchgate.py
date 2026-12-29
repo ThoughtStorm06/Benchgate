@@ -2947,3 +2947,33 @@ def test_vendor_agnostic_api_keys_custom_models_cli_and_web(
     assert "openKeysModal" in html
     assert "sessionStorage" in html
 
+
+def test_setup_agent_falls_back_on_llm_timeout_and_preserves_cancel(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Stage 00 SetupAgent must fall back cleanly on TimeoutError while still propagating RunCancelledError."""
+    import benchgate.agents.setup_agent as setup_mod
+    from benchgate.agents.factory import RunCancelledError
+
+    (tmp_path / "app.py").write_text("def compute(x):\n    return sum(range(x))\n", encoding="utf-8")
+    snapshot = setup_mod.inspect_repo(tmp_path)
+    agent = setup_mod.SetupAgent(repo_path=tmp_path)
+
+    monkeypatch.setattr(agent, "_build", lambda snap, prev="": (object(), "gemini-4-neon", []))
+
+    def _raise_timeout(*args, **kwargs):
+        raise TimeoutError("LLM role 'setup' (gemini-4-neon) timed out after 120s.")
+
+    monkeypatch.setattr(setup_mod, "run_adk_agent_sync", _raise_timeout)
+    plan, meta = agent.plan(snapshot)
+    assert plan.languages == ["python"]
+    assert "(fallback)" in meta.model_used
+    assert "timed out after 120s" in meta.text
+
+    def _raise_cancel(*args, **kwargs):
+        raise RunCancelledError("Run cancelled by user.")
+
+    monkeypatch.setattr(setup_mod, "run_adk_agent_sync", _raise_cancel)
+    with pytest.raises(RunCancelledError):
+        agent.plan(snapshot)
+

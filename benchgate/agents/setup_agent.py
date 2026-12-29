@@ -17,6 +17,7 @@ from typing import Any
 
 from benchgate.agents.factory import (
     AgentInvocationResult,
+    RunCancelledError,
     build_agent_bundle,
     run_adk_agent_async,
     run_adk_agent_sync,
@@ -453,17 +454,22 @@ class SetupAgent:
         previous_error: str = "",
     ) -> tuple[SetupPlan, AgentInvocationResult]:
         agent, model_name, skill_names = self._build(snapshot, previous_error)
-        raw = await run_adk_agent_async(
-            agent,
-            "Inspect the repository snapshot and return ONLY the strict SetupPlan JSON object.",
-        )
+        fallback_reason = ""
         try:
+            raw = await run_adk_agent_async(
+                agent,
+                "Inspect the repository snapshot and return ONLY the strict SetupPlan JSON object.",
+            )
             setup_plan = parse_setup_plan_json(raw)
-        except Exception:
+        except RunCancelledError:
+            raise
+        except Exception as exc:
+            fallback_reason = str(exc)
+            raw = f"[deterministic fallback after setup LLM error: {fallback_reason}]"
             setup_plan = deterministic_fallback_setup_plan(snapshot)
         meta = AgentInvocationResult(
             role=self.role,
-            model_used=model_name,
+            model_used=f"{model_name} (fallback)" if fallback_reason else model_name,
             text=raw,
             skills_used=skill_names,
         )
@@ -475,17 +481,22 @@ class SetupAgent:
         previous_error: str = "",
     ) -> tuple[SetupPlan, AgentInvocationResult]:
         agent, model_name, skill_names = self._build(snapshot, previous_error)
-        raw = run_adk_agent_sync(
-            agent,
-            "Inspect the repository snapshot and return ONLY the strict SetupPlan JSON object.",
-        )
+        fallback_reason = ""
         try:
+            raw = run_adk_agent_sync(
+                agent,
+                "Inspect the repository snapshot and return ONLY the strict SetupPlan JSON object.",
+            )
             setup_plan = parse_setup_plan_json(raw)
-        except Exception:
+        except RunCancelledError:
+            raise
+        except Exception as exc:
+            fallback_reason = str(exc)
+            raw = f"[deterministic fallback after setup LLM error: {fallback_reason}]"
             setup_plan = deterministic_fallback_setup_plan(snapshot)
         meta = AgentInvocationResult(
             role=self.role,
-            model_used=model_name,
+            model_used=f"{model_name} (fallback)" if fallback_reason else model_name,
             text=raw,
             skills_used=skill_names,
         )
