@@ -1,0 +1,49 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python virtualenvs & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# BenchGate run outputs, memory caches & local native build artifacts
+.benchgate/
+*/.benchgate/
+**/.benchgate/memory/
+.benchgate_runs/
+.benchgate_uploads/
+*.o
+*.so
+*.out
+*.db
+*.sqlite
+*.sqlite3
+gmon.out
+gmon.sum
+perf.data*
+build/
+cmake-build/
+cmake-build-*/
+dist/
+
+# Pre-installed IDE / external agent skill bundles (keep BenchGate's own isolation skill)
+.claude/
+skills-lock.json
+.agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/benchgate-env-isolation/
+!.agents/skills/benchgate-env-isolation/**
+
+# Local sprint notes, design PDF & unused split-tier templates
+handoff.md
+benchgate.pdf
+Dockerfile.frontend
+nginx.conf.template

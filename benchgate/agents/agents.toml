@@ -1,0 +1,56 @@
+# BenchGate Modular Agent Registry
+# Edit this file to fine-tune per-role default models, prompts, skill tags,
+# sampling temperatures, and tool bindings without changing Python code.
+
+[roles.setup]
+default_model = "gemini-4-neon"
+prompt_file = "setup.md"
+skill_tags = ["repo_onboarding"]
+temperature = 0.15
+tools = []
+description = "Inspects unconfigured repositories and synthesizes an ephemeral benchmark workload, PYTHONPATH, and scoped test plan."
+
+[roles.profiler]
+default_model = "gemini-4-neon"
+prompt_file = "profiler.md"
+skill_tags = []
+temperature = 0.2
+tools = []
+description = "Analyzes cProfile and native target discovery telemetry to rank p99 hotspots."
+
+[roles.analyzer]
+default_model = "gemini-4-neon"
+prompt_file = "analyzer.md"
+skill_tags = ["sql_n_plus_one", "numpy_pandas_vectorization", "json_serialization", "c_cpp_memory_perf"]
+temperature = 0.2
+tools = []
+description = "Diagnoses root-cause latency bottlenecks and correctness traps from sliced hotspots."
+
+[roles.optimizer]
+default_model = "gemini-helium"
+prompt_file = "optimizer_python.md"
+skill_tags = ["sql_n_plus_one", "numpy_pandas_vectorization", "json_serialization", "c_cpp_memory_perf"]
+temperature = 0.15
+tools = ["get_symbol"]
+description = "Synthesizes high-speed refactored code patches using bounded get_symbol() lookups."
+
+[roles.optimizer.prompt_files_by_language]
+python = "optimizer_python.md"
+c = "optimizer_c.md"
+cpp = "optimizer_cpp.md"
+
+[roles.verifier]
+default_model = "gemini-helium"
+prompt_file = "verifier_test_synth.md"
+skill_tags = ["edge_test_synthesis"]
+temperature = 0.1
+tools = ["get_symbol"]
+description = "Synthesizes adversarial edge test cases from AST/brace context when unit tests are missing."
+
+[roles.reporter]
+default_model = "gemini-4-neon"
+prompt_file = "reporter.md"
+skill_tags = []
+temperature = 0.25
+tools = []
+description = "Produces executive summaries of verified p99 speedups, caught traps, and merge readiness."

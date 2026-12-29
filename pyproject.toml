@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "benchgate"
+version = "0.1.0"
+description = "Deterministic, polyglot dual-loop performance optimization and tail-latency CI gatekeeper"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "numpy",
+    "pandas",
+    "pytest>=8.4",
+    "rich",
+    "pydantic>=2.0",
+    "fastapi",
+    "uvicorn[standard]",
+    "python-dotenv",
+    "google-genai",
+    "google-adk",
+    "httpx",
+]
+
+[project.scripts]
+benchgate = "benchgate.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["benchgate"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "shop_metrics_demo/tests"]
+pythonpath = [".", "shop_metrics_demo"]
+addopts = ["--disable-plugin-autoload", "-p", "anyio"]

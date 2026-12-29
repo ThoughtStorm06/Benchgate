@@ -1,0 +1,177 @@
+[project]
+name = "shop-metrics-demo"
+root = "."
+pythonpath = ["."]
+workload = "workload.py:run_full_workload"
+test_command = "pytest tests/test_equivalence.py -q"
+
+[gate]
+min_p99_improvement_pct = 5.0
+warmup_runs = 2
+timed_runs = 7
+max_retries = 3
+
+[[targets]]
+name = "get_user_order_summaries"
+language = "python"
+file = "service.py"
+baseline = "_baseline/service.py"
+symbol = "get_user_order_summaries"
+input_factory = "workload.py:make_sql_inputs"
+comparison_mode = "exact_records"
+max_sql_queries = 5
+track_sql_queries = true
+description = "SQLite N+1 user order summary loop (~5,501 queries -> 1 LEFT JOIN query)."
+
+[[targets.edge_cases]]
+name = "zero_order_users_481_500"
+rationale = "Users 481-500 have zero orders; catches INNER JOIN dropping rows."
+source = "manifest"
+inputs = { sql_user_ids = [481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500] }
+
+[[targets.edge_cases]]
+name = "mixed_active_and_zero_order"
+rationale = "Verifies ordering preservation and exact aggregation across active & inactive users."
+source = "manifest"
+inputs = { sql_user_ids = [1, 481, 2, 500] }
+
+[[targets.edge_cases]]
+name = "empty_user_ids"
+rationale = "Empty input list must return empty list without SQL syntax error."
+source = "manifest"
+inputs = { sql_user_ids = [] }
+
+[[targets]]
+name = "score_order_amounts"
+language = "python"
+file = "service.py"
+baseline = "_baseline/service.py"
+symbol = "score_order_amounts"
+input_factory = "workload.py:make_numpy_inputs"
+comparison_mode = "allclose"
+description = "Python for-loop over 50k float order amounts -> vectorized NumPy."
+
+[[targets.edge_cases]]
+name = "empty_array"
+rationale = "Empty array must return empty float64 array."
+source = "manifest"
+inputs = { numpy_array = [] }
+
+[[targets.edge_cases]]
+name = "exact_thresholds_80_120"
+rationale = "Exact branch boundaries at 80.0 and 120.0 plus negative/zero values."
+source = "manifest"
+inputs = { numpy_array = [0.0, 79.99, 80.0, 80.01, 119.99, 120.0, 120.01, -5.0] }
+
+[[targets]]
+name = "compute_discounted_revenue"
+language = "python"
+file = "service.py"
+baseline = "_baseline/service.py"
+symbol = "compute_discounted_revenue"
+input_factory = "workload.py:make_pandas_inputs"
+comparison_mode = "allclose"
+description = "Pandas row-wise df.apply(axis=1) calling apply_vip_discount -> vectorized NumPy."
+
+[[targets.edge_cases]]
+name = "empty_dataframe"
+rationale = "Empty DataFrame must return empty float64 array."
+source = "manifest"
+inputs = { dataframe = { price = [], qty = [], is_vip = [] } }
+
+[[targets.edge_cases]]
+name = "vip_and_bulk_qty_9_vs_10"
+rationale = "Tests all 4 VIP x bulk(qty>=10) discount combinations from apply_vip_discount."
+source = "manifest"
+inputs = { dataframe = { price = [100.0, 100.0, 100.0, 100.0, 0.0], qty = [9, 10, 9, 10, 15], is_vip = [false, false, true, true, true] } }
+
+[[targets]]
+name = "serialize_order_feed"
+language = "python"
+file = "service.py"
+baseline = "_baseline/service.py"
+symbol = "serialize_order_feed"
+input_factory = "workload.py:make_json_inputs"
+comparison_mode = "json_equal"
+description = "Redundant per-record JSON dumps/loads roundtrip -> single-pass serialization."
+
+[[targets.edge_cases]]
+name = "empty_records"
+rationale = "Empty record list must return '[]'."
+source = "manifest"
+inputs = { records = [] }
+
+[[targets.edge_cases]]
+name = "unicode_and_rounding"
+rationale = "Verifies unicode preservation, exact cent-to-dollar rounding, and status uppercasing."
+source = "manifest"
+inputs = { records = [
+    { order_id = 99, user_id = 7, customer = "Renée Müller — 東京", tier = "vip", total_cents = 1999, status = "shipped" },
+    { order_id = 100, user_id = 8, customer = "Zero Cents", tier = "standard", total_cents = 0, status = "pending" },
+] }
+
+[[targets]]
+name = "compute_rolling_revenue_c"
+language = "c"
+file = "native/order_rollup.c"
+header = "native/order_rollup.h"
+baseline = "native/_baseline/order_rollup.c"
+symbol = "compute_rolling_revenue_c"
+comparison_mode = "native_exact"
+compiler = "gcc"
+flags = ["-std=c11", "-O2", "-Wall", "-Wextra"]
+description = "C11 O(N*W) nested rolling revenue sum -> O(N) sliding window verified with ASan/UBSan."
+
+[[targets.edge_cases]]
+name = "null_and_zero_len"
+rationale = "NULL/n=0 guard."
+source = "manifest"
+inputs = { n = 0, window = 5 }
+
+[[targets.edge_cases]]
+name = "window_zero"
+rationale = "window=0 zeros output."
+source = "manifest"
+inputs = { n = 4, window = 0 }
+
+[[targets.edge_cases]]
+name = "window_gt_n"
+rationale = "window > n prefix sum."
+source = "manifest"
+inputs = { n = 3, window = 10 }
+
+[[targets.edge_cases]]
+name = "mixed_neg_large"
+rationale = "Negative & large int64 sums."
+source = "manifest"
+inputs = { n = 16, window = 4 }
+
+[[targets]]
+name = "count_matching_skus_cpp"
+language = "cpp"
+file = "native/sku_matcher.cpp"
+header = "native/sku_matcher.hpp"
+baseline = "native/_baseline/sku_matcher.cpp"
+symbol = "count_matching_skus_cpp"
+comparison_mode = "native_exact"
+compiler = "g++"
+flags = ["-std=c++17", "-O2", "-Wall", "-Wextra"]
+description = "C++17 O(N*M) linear SKU scan with string copies -> O(N+M) hash lookup verified with ASan/UBSan."
+
+[[targets.edge_cases]]
+name = "both_empty"
+rationale = "Empty inputs."
+source = "manifest"
+inputs = { catalog = [], queries = [] }
+
+[[targets.edge_cases]]
+name = "duplicate_catalog"
+rationale = "Duplicate catalog SKUs counted once."
+source = "manifest"
+inputs = { catalog = ["A", "A", "B"], queries = ["A", "C"] }
+
+[[targets.edge_cases]]
+name = "case_sensitive"
+rationale = "Case sensitivity."
+source = "manifest"
+inputs = { catalog = ["SKU-1"], queries = ["sku-1", "SKU-1"] }

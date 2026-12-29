@@ -1,0 +1,24 @@
+# Exclude secrets, local virtualenvs, git history, caches, and agent bundles from Cloud Build uploads
+.git/
+.gitignore
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+.agents/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+benchgate_runs/
+.benchgate_uploads/
+tests/
+docs/
+scripts/
+*.pdf
+*.md
+!README.md
