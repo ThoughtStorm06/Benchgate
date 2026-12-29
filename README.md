@@ -2,7 +2,7 @@
 
 Deterministic, polyglot performance optimizer and tail-latency (`p50`/`p90`/`p95`/`p99`) CI gatekeeper for **Python, C11, and C++17**.
 
-**Live Workbench (Cloud Run):** https://benchgate-966330641398.asia-south1.run.app *(hosted demo active Dec 29, 2026 only; run locally via CLI or Docker anytime)*
+**Live Workbench (Cloud Run):** https://benchgate-36563511479.asia-south1.run.app *(hosted demo active Dec 29, 2026 only; run locally via CLI or Docker anytime)*
 
 Given a repository or standalone source file—configured or unconfigured—BenchGate isolates it in a sandbox, profiles hotspots, slices only the target function AST/brace span, synthesizes patches via multi-agent LLM routing, and rejects any patch that fails static safety, memory/UB sanitizers, differential equivalence, database query limits, scoped tests, or your `p99` drop threshold (default `5.0%`). Source repositories are never mutated until approved at the User Gate or with `--apply`.
 
