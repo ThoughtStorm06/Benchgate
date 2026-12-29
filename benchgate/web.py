@@ -18,7 +18,7 @@ from typing import Any
 
 from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
 from benchgate import load_benchgate_env, resolve_repo_input_path
@@ -55,6 +55,7 @@ load_benchgate_env()
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 INDEX_HTML = STATIC_DIR / "index.html"
+ICON_SVG = STATIC_DIR / "benchgate-icon.svg"
 if os.access(Path.cwd(), os.W_OK):
     DEFAULT_RUNS_DIR = Path(".benchgate_runs")
     DEFAULT_UPLOADS_DIR = Path(".benchgate_uploads")
@@ -277,6 +278,19 @@ def serve_index() -> HTMLResponse:
     return HTMLResponse(content=INDEX_HTML.read_text(encoding="utf-8"))
 
 
+@app.get("/favicon.svg")
+@app.get("/favicon.ico")
+@app.get("/static/benchgate-icon.svg")
+def serve_icon() -> Response:
+    if not ICON_SVG.is_file():
+        raise HTTPException(status_code=404, detail="benchgate-icon.svg is missing.")
+    return Response(
+        content=ICON_SVG.read_bytes(),
+        media_type="image/svg+xml",
+        headers={"Cache-Control": "public, max-age=3600"},
+    )
+
+
 @app.get("/api/health")
 def api_health() -> dict[str, Any]:
     reg = default_registry()
@@ -486,6 +500,9 @@ def api_ready() -> dict[str, Any]:
         "ready": True,
         "languages": [a.language for a in reg.all_adapters()],
         "static_ui": INDEX_HTML.is_file(),
+        "icon_svg": ICON_SVG.is_file(),
+        "prompts_count": len(list_prompts()),
+        "skills_count": len(load_all_skills()),
     }
 
 

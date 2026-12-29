@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BenchGate — Dual-Loop p99 Workbench</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="shortcut icon" href="/favicon.svg" />
   <style>
     :root {
       --bg: #090d16;
@@ -149,10 +151,8 @@
     }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .logo {
-      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
-      background: linear-gradient(135deg, var(--accent), var(--primary));
-      color: #07111a; font-weight: 800; display: grid; place-items: center;
-      font-size: 13px; letter-spacing: -0.03em; box-shadow: var(--shadow-sm);
+      width: 34px; height: 34px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
     }
     .brand-text { min-width: 0; }
     .brand-title { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
@@ -638,7 +638,30 @@
       <div>
         <div class="brand-row">
           <div class="brand">
-            <div class="logo">BG</div>
+            <div class="logo" aria-label="BenchGate">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="34" height="34" role="img" aria-label="BenchGate icon — Judged Spike">
+                <!-- Base: Crisp White -->
+                <rect x="2" y="2" width="60" height="60" rx="14" fill="#FFFFFF"/>
+                <rect x="3" y="3" width="58" height="58" rx="13" fill="none" stroke="#CBD5E1" stroke-width="2"/>
+
+                <!-- p99 Threshold Gate Line -->
+                <line x1="10" y1="36" x2="54" y2="36" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/>
+
+                <!-- Excess Latency / Heap Area Above Threshold -->
+                <polygon points="16.25,36 20,16 25,36" fill="#F97316" fill-opacity="0.18"/>
+
+                <!-- Latency Spike (Signal Coral) -->
+                <path d="M 10 48 L 14 48 L 20 16 L 28 48" fill="none" stroke="#F97316" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+                <!-- Robot / Drafting Pencil Gate Divider (Technical Cyan) -->
+                <rect x="27" y="12" width="10" height="5" rx="2.5" fill="#0284C7"/>
+                <rect x="28.5" y="19" width="7" height="13" rx="1.5" fill="#0284C7"/>
+                <polygon points="28.5,32 35.5,32 32,40" fill="#0284C7"/>
+
+                <!-- Human Gate Pass & Verified Low-Latency Floor (Emerald) -->
+                <path d="M 35 48 L 41 48 L 45 52 L 54 39" fill="none" stroke="#10B981" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
             <div class="brand-text">
               <div class="brand-title">BenchGate</div>
               <div class="brand-sub">p99 Gatekeeper</div>

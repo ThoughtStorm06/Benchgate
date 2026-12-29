@@ -7,6 +7,8 @@
 .venv/
 venv/
 .agents/
+.claude/
+skills-lock.json
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
@@ -15,10 +17,16 @@ __pycache__/
 *.pyo
 *.pyd
 benchgate_runs/
+.benchgate_runs/
 .benchgate_uploads/
+.benchgate/
+**/.benchgate/
+cpp_orderbook_demo/build/
 tests/
 docs/
 scripts/
 *.pdf
-*.md
-!README.md
+handoff.md
+Dockerfile.frontend
+nginx.conf.template
+.vscode/

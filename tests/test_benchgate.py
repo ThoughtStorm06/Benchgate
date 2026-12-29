@@ -739,6 +739,23 @@ def test_fastapi_endpoints_and_dry_run_flow() -> None:
     r_root = client.get("/")
     assert r_root.status_code == 200
     assert "BenchGate" in r_root.text
+    assert 'href="/favicon.svg"' in r_root.text
+    assert "BenchGate icon — Judged Spike" in r_root.text
+
+    # GET /favicon.svg
+    r_icon = client.get("/favicon.svg")
+    assert r_icon.status_code == 200
+    assert "image/svg+xml" in r_icon.headers["content-type"]
+    assert "Judged Spike" in r_icon.text
+
+    # GET /api/ready
+    r_ready = client.get("/api/ready")
+    assert r_ready.status_code == 200
+    ready = r_ready.json()
+    assert ready["ready"] is True
+    assert ready["icon_svg"] is True
+    assert ready["prompts_count"] >= 9
+    assert ready["skills_count"] >= 6
 
     # GET /api/health
     r_health = client.get("/api/health")

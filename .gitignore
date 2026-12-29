@@ -47,3 +47,4 @@ handoff.md
 benchgate.pdf
 Dockerfile.frontend
 nginx.conf.template
+.vscode/
